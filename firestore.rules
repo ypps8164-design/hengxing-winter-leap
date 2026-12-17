@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 恆星・冬日躍升計畫（2027 寒假自主訓練）
+    // 雙重防超賣保護：前端使用 runTransaction 鎖定時段 + Firestore 規則強制檢核 bookedCount <= 5
+
+    match /winter2027_slots/{slotKey} {
+      allow read: if true;
+      allow create, update: if
+        request.resource.data.bookedCount is int &&
+        request.resource.data.bookedCount >= 0 &&
+        request.resource.data.bookedCount <= 5 &&
+        request.resource.data.bookingIds is list &&
+        request.resource.data.bookingIds.size() <= 5 &&
+        request.resource.data.bookedCount == request.resource.data.bookingIds.size();
+      allow delete: if false;
+    }
+
+    match /winter2027_bookings/{bookingId} {
+      allow read: if true;
+      allow create, update: if
+        request.resource.data.studentName is string &&
+        request.resource.data.studentName.size() > 0 &&
+        request.resource.data.parentName is string &&
+        request.resource.data.parentName.size() > 0 &&
+        request.resource.data.phone is string &&
+        request.resource.data.phone.size() > 0 &&
+        request.resource.data.slotKeys is list &&
+        request.resource.data.slotKeys.size() > 0 &&
+        request.resource.data.totalHours is int &&
+        request.resource.data.totalHours > 0;
+      allow delete: if true;
+    }
+  }
+}
