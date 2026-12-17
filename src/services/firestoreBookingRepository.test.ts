@@ -86,7 +86,7 @@ describe('FirestoreBookingRepository (runTransaction anti-oversell)', () => {
         studentName: `學員${i}`,
         parentName: `家長${i}`,
         phone: `0911-000-00${i}`,
-        goalGroups: ['3/14 草莓盃備戰'],
+        goalGroups: ['3/12-14 草莓盃備戰'],
         memberType: 'existing',
         newMemberPlan: null,
         selectedSlots: { '2027-01-21': ['10:00-11:00'] },

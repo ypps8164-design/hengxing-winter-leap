@@ -113,7 +113,7 @@ describe('bookingRules', () => {
       studentName: '林小明',
       parentName: '林媽媽',
       phone: '0912-000-111',
-      goalGroups: ['3/14 草莓盃備戰'],
+      goalGroups: ['3/12-14 草莓盃備戰'],
       memberType: 'new',
       newMemberPlan: 'plan_30h',
       selectedSlots: {

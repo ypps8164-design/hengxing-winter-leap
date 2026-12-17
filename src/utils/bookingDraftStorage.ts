@@ -50,7 +50,13 @@ export function loadBookingDraft(
       ...fallbackFormValues,
       ...(parsed.formValues ?? {}),
       goalGroups: Array.isArray(parsed.formValues?.goalGroups)
-        ? parsed.formValues.goalGroups
+        ? Array.from(
+            new Set(
+              parsed.formValues.goalGroups.map((g) =>
+                (g as string) === '3/14 草莓盃備戰' ? '3/12-14 草莓盃備戰' : g,
+              ),
+            ),
+          )
         : fallbackFormValues.goalGroups,
       lunchDates: Array.isArray(parsed.formValues?.lunchDates)
         ? parsed.formValues.lunchDates

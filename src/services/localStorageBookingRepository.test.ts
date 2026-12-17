@@ -54,7 +54,7 @@ describe('LocalStorageBookingRepository', () => {
       studentName: '學員6',
       parentName: '家長6',
       phone: '0900-000-006',
-      goalGroups: ['3/14 草莓盃備戰'],
+      goalGroups: ['3/12-14 草莓盃備戰'],
       memberType: 'new',
       newMemberPlan: 'plan_10h',
       selectedSlots: slotSelection,

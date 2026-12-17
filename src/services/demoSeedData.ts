@@ -11,7 +11,7 @@ export const DEMO_BOOKING_INPUTS: readonly CreateBookingInput[] = [
     studentName: '林宥辰',
     parentName: '林媽媽',
     phone: '0912-345-678',
-    goalGroups: ['3/14 草莓盃備戰', '寒假深度陪伴'],
+    goalGroups: ['3/12-14 草莓盃備戰', '寒假深度陪伴'],
     memberType: 'new',
     newMemberPlan: 'project_quote',
     selectedSlots: {
@@ -50,7 +50,7 @@ export const DEMO_BOOKING_INPUTS: readonly CreateBookingInput[] = [
     studentName: '張宇樂',
     parentName: '張媽媽',
     phone: '0933-887-621',
-    goalGroups: ['3/14 草莓盃備戰'],
+    goalGroups: ['3/12-14 草莓盃備戰'],
     memberType: 'new',
     newMemberPlan: 'plan_30h',
     selectedSlots: {
@@ -86,7 +86,7 @@ export const DEMO_BOOKING_INPUTS: readonly CreateBookingInput[] = [
     studentName: '吳采霓',
     parentName: '吳媽媽',
     phone: '0971-220-509',
-    goalGroups: ['3 月黑帶晉段', '3/14 草莓盃備戰'],
+    goalGroups: ['3 月黑帶晉段', '3/12-14 草莓盃備戰'],
     memberType: 'existing',
     newMemberPlan: null,
     selectedSlots: {

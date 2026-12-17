@@ -6,7 +6,7 @@ export type MemberType = 'existing' | 'new';
 
 export type NewMemberPlanId = 'plan_10h' | 'plan_30h' | 'project_quote';
 
-export type GoalGroup = '3/14 草莓盃備戰' | '3 月黑帶晉段' | '寒假深度陪伴';
+export type GoalGroup = '3/12-14 草莓盃備戰' | '3 月黑帶晉段' | '寒假深度陪伴';
 
 export type ShirtSize = 'XS' | 'S' | 'M' | 'L' | 'XL' | '2XL';
 

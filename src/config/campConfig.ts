@@ -84,7 +84,7 @@ export const BUSINESS_RULES = {
 } as const;
 
 export const GOAL_GROUPS: readonly GoalGroup[] = [
-  '3/14 草莓盃備戰',
+  '3/12-14 草莓盃備戰',
   '3 月黑帶晉段',
   '寒假深度陪伴',
 ];
