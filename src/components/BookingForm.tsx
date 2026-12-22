@@ -175,8 +175,8 @@ export function BookingForm({
         {evaluation.lunchEligibleDates.length > 0 && (
           <div className="conditional-panel" id="lunch-order-panel">
             <div>
-              <span className="tag tag--orange" style={{ marginBottom: 6 }}>
-                🍱 跨午休時段偵測
+              <span className="tag tag--gold" style={{ marginBottom: 6 }}>
+                🍱 跨午休用餐偵測（12:00–13:00 不扣時數）
               </span>
               <label className="checkbox-row">
                 <input
@@ -193,10 +193,10 @@ export function BookingForm({
                 />
                 <span>
                   <strong style={{ display: 'block', fontSize: 15 }}>
-                    跨午休由工作室代訂午餐
+                    跨午休由工作室代訂午餐（僅另收餐費，不扣時數）
                   </strong>
                   <span className="field-hint">
-                    已偵測到 {evaluation.lunchEligibleDates.length} 天含 12:00–13:00 時段，勾選即可由教練統一協助代訂。
+                    已偵測到 {evaluation.lunchEligibleDates.length} 天同時選取上午與下午時段。中午 12:00–13:00 為用餐時間不扣時數，勾選即可由教練統一協助代訂餐點。
                   </span>
                 </span>
               </label>

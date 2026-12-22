@@ -677,6 +677,67 @@ a {
   display: none;
 }
 
+/* 午間用餐休息提示條（12:00–13:00 非上課時間・不扣時數） */
+.lunch-break-banner {
+  grid-column: 1 / -1;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg-warm-subtle);
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lunch-break-banner--spanning {
+  border-color: var(--gold-border);
+  background: var(--gold-bg);
+  color: var(--gold-text);
+}
+
+.lunch-break-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lunch-break-time {
+  font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.lunch-break-banner--spanning .lunch-break-time {
+  color: var(--gold-text);
+}
+
+.lunch-break-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+.lunch-break-banner--spanning .lunch-break-pill {
+  background: #FEF3C7;
+  color: var(--gold-text);
+  border-color: var(--gold-border);
+}
+
+.lunch-break-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
 /* Inline Rule Feedback Banners */
 .rule-banner {
   display: flex;

@@ -66,7 +66,7 @@ describe('bookingDraftStorage', () => {
     const key = 'test_draft_key';
     saveBookingDraft(
       {
-        selectedSlots: { '2027-01-22': ['12:00-13:00', '11:00-12:00'] },
+        selectedSlots: { '2027-01-22': ['13:00-14:00', '12:00-13:00', '11:00-12:00'] },
         activeDate: '2027-01-22',
         formValues: { ...EMPTY_FORM, studentName: '王小星' },
         updatedAt: '2026-12-28T00:00:00.000Z',
@@ -77,7 +77,7 @@ describe('bookingDraftStorage', () => {
     const restored = loadBookingDraft(EMPTY_FORM, key);
     expect(restored).not.toBeNull();
     expect(restored?.activeDate).toBe('2027-01-22');
-    expect(restored?.selectedSlots['2027-01-22']).toEqual(['11:00-12:00', '12:00-13:00']);
+    expect(restored?.selectedSlots['2027-01-22']).toEqual(['11:00-12:00', '13:00-14:00']);
     expect(restored?.formValues.studentName).toBe('王小星');
 
     clearBookingDraft(key);

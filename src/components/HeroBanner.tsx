@@ -74,7 +74,7 @@ export function HeroBanner({ isAnniversaryActive }: HeroBannerProps) {
             <CalendarIcon size={15} />
             <span>
               <strong>開放日期：</strong>
-              {CAMP_INFO.dateRangeDisplay}（共 12 天，每日 10:00–19:00）
+              {CAMP_INFO.dateRangeDisplay}（共 12 天，每日 10:00–19:00；<strong>12:00–13:00 用餐休息不扣時數</strong>）
             </span>
           </div>
           <div className="info-row">
@@ -140,10 +140,10 @@ export function HeroBanner({ isAnniversaryActive }: HeroBannerProps) {
                 <strong>新生／需儲值方案：</strong>10H 方案 <strong>$7,000</strong>、30H 方案 <strong>$19,000</strong>。
               </li>
               <li>
-                <strong>單日多元課表：</strong>任一單日選滿 <strong>{BUSINESS_RULES.DAILY_EXTENDED_HOURS_MIN} 小時（含）</strong>以上，當日由教練另行安排多元運動課表（另行通知）。
+                <strong>午間用餐時間（12:00–13:00）：</strong>為用餐休息時間，<strong>並非上課時間、不扣時數</strong>；單日同時選取上午與下午時段（跨午休）可於下方表單勾選由工作室代訂午餐（僅另收餐費）並填寫飲食禁忌。
               </li>
               <li>
-                <strong>跨午休代訂午餐：</strong>單日含 <strong>12:00–13:00</strong> 時段，可於下方表單勾選由工作室代訂午餐並填寫飲食禁忌。
+                <strong>單日多元課表：</strong>任一單日選滿 <strong>{BUSINESS_RULES.DAILY_EXTENDED_HOURS_MIN} 小時（含）</strong>以上，當日由教練另行安排多元運動課表（另行通知）。
               </li>
               <li>
                 <strong>深度專案優惠：</strong>連續 <strong>{BUSINESS_RULES.PROJECT_PROMO_MIN_CONSECUTIVE_DAYS} 天（含）</strong>以上，且每天皆達 <strong>{BUSINESS_RULES.DAILY_EXTENDED_HOURS_MIN} 小時（含）</strong>，享深度專案優惠另行報價。

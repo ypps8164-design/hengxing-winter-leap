@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { BUSINESS_RULES, CAMP_DATES, TIME_SLOTS } from '../../config/campConfig';
+import {
+  BUSINESS_RULES,
+  CAMP_DATES,
+  LUNCH_BREAK_SLOT,
+  TIME_SLOTS,
+  type TimeSlotItem,
+} from '../../config/campConfig';
 import type { BookingRecord, BookingStoreState, SlotKey } from '../../types/booking';
 import { formatDateWithWeekday, makeSlotKey } from '../../utils/bookingRules';
 import { EditIcon, TrashIcon, XIcon } from '../Icons';
@@ -9,6 +15,9 @@ interface SlotMatrixTabProps {
   onEditBooking: (booking: BookingRecord) => void;
   onDeleteBooking: (booking: BookingRecord) => void;
 }
+
+const MORNING_SLOTS = TIME_SLOTS.filter((s) => s.period === 'morning');
+const AFTERNOON_SLOTS = TIME_SLOTS.filter((s) => s.period === 'afternoon');
 
 export function SlotMatrixTab({
   state,
@@ -23,6 +32,43 @@ export function SlotMatrixTab({
 
   const selectedSlotList = selectedCell ? state.slotBookings[selectedCell.key] ?? [] : [];
 
+  const renderSlotRow = (slot: TimeSlotItem) => (
+    <tr key={slot.id}>
+      <td className="matrix-sticky-col">
+        {slot.shortLabel}
+        <div style={{ fontSize: 10.5, fontWeight: 500, color: 'var(--ink-muted)' }}>
+          ~{slot.endHour}:00
+        </div>
+      </td>
+      {CAMP_DATES.map((d) => {
+        const key = makeSlotKey(d.date, slot.id);
+        const count = state.slotOccupancy[key] ?? 0;
+        const max = BUSINESS_RULES.MAX_CAPACITY_PER_SLOT;
+        const cellClass =
+          count >= max
+            ? 'matrix-cell--full'
+            : count >= max - BUSINESS_RULES.LOW_SEAT_WARNING_THRESHOLD
+              ? 'matrix-cell--warn'
+              : count > 0
+                ? 'matrix-cell--ok'
+                : 'matrix-cell--empty';
+
+        return (
+          <td key={key}>
+            <button
+              type="button"
+              className={`matrix-cell-btn ${cellClass}`}
+              onClick={() => setSelectedCell({ date: d.date, slotId: slot.id, key })}
+              title={`${formatDateWithWeekday(d.date)} ${slot.label}：${count}/${max} 人`}
+            >
+              {count}/{max}
+            </button>
+          </td>
+        );
+      })}
+    </tr>
+  );
+
   return (
     <section className="card" style={{ padding: '16px 14px' }}>
       <div className="section-header" style={{ marginBottom: 10 }}>
@@ -31,7 +77,7 @@ export function SlotMatrixTab({
             時段人數總覽矩陣（橫軸日期 × 縱軸時段）
           </h2>
           <p className="section-desc">
-            點擊任一格子可即時查看該時段學員名單與目標分組。滿員 {BUSINESS_RULES.MAX_CAPACITY_PER_SLOT} 人以橘底標示。
+            點擊任一格子可即時查看該時段學員名單與目標分組。滿員 {BUSINESS_RULES.MAX_CAPACITY_PER_SLOT} 人以橘底標示；12:00–13:00 為午間用餐休息（顯示當日代訂便當數）。
           </p>
         </div>
       </div>
@@ -52,42 +98,40 @@ export function SlotMatrixTab({
             </tr>
           </thead>
           <tbody>
-            {TIME_SLOTS.map((slot) => (
-              <tr key={slot.id}>
-                <td className="matrix-sticky-col">
-                  {slot.shortLabel}
-                  <div style={{ fontSize: 10.5, fontWeight: 500, color: 'var(--ink-muted)' }}>
-                    ~{slot.endHour}:00
-                  </div>
-                </td>
-                {CAMP_DATES.map((d) => {
-                  const key = makeSlotKey(d.date, slot.id);
-                  const count = state.slotOccupancy[key] ?? 0;
-                  const max = BUSINESS_RULES.MAX_CAPACITY_PER_SLOT;
-                  const cellClass =
-                    count >= max
-                      ? 'matrix-cell--full'
-                      : count >= max - BUSINESS_RULES.LOW_SEAT_WARNING_THRESHOLD
-                        ? 'matrix-cell--warn'
-                        : count > 0
-                          ? 'matrix-cell--ok'
-                          : 'matrix-cell--empty';
+            {MORNING_SLOTS.map(renderSlotRow)}
 
-                  return (
-                    <td key={key}>
-                      <button
-                        type="button"
-                        className={`matrix-cell-btn ${cellClass}`}
-                        onClick={() => setSelectedCell({ date: d.date, slotId: slot.id, key })}
-                        title={`${formatDateWithWeekday(d.date)} ${slot.label}：${count}/${max} 人`}
-                      >
-                        {count}/{max}
-                      </button>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+            {/* 12:00–13:00 午間用餐休息（非上課時段・顯示當日代訂午餐數量） */}
+            <tr style={{ background: 'var(--gold-bg)' }}>
+              <td
+                className="matrix-sticky-col"
+                style={{ background: 'var(--gold-bg)', color: 'var(--gold-text)' }}
+              >
+                {LUNCH_BREAK_SLOT.shortLabel}
+                <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--gold-text)' }}>
+                  🍱 用餐不扣時
+                </div>
+              </td>
+              {CAMP_DATES.map((d) => {
+                const lunchCount = state.bookings.filter(
+                  (b) => b.needLunch && b.lunchDates.includes(d.date),
+                ).length;
+                return (
+                  <td
+                    key={`lunch-${d.date}`}
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: lunchCount > 0 ? 'var(--gold-text)' : '#B4AEA6',
+                    }}
+                    title={`${formatDateWithWeekday(d.date)} 12:00–13:00 午間用餐（代訂午餐 ${lunchCount} 份）`}
+                  >
+                    {lunchCount > 0 ? `🍱 ${lunchCount}份` : '—'}
+                  </td>
+                );
+              })}
+            </tr>
+
+            {AFTERNOON_SLOTS.map(renderSlotRow)}
           </tbody>
         </table>
       </div>

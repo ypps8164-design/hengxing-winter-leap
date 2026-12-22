@@ -287,7 +287,40 @@ export function EditBookingModal({
             </div>
 
             <div className="slot-grid">
-              {TIME_SLOTS.map((slot) => {
+              {TIME_SLOTS.filter((s) => s.period === 'morning').map((slot) => {
+                const key = makeSlotKey(activeDate, slot.id);
+                const otherCount = otherOccupancy[key] ?? 0;
+                const isSelected = activeDaySlots.includes(slot.id);
+                const isFullByOthers = otherCount >= BUSINESS_RULES.MAX_CAPACITY_PER_SLOT;
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    disabled={isFullByOthers && !isSelected}
+                    className={`slot-btn ${isSelected ? 'slot-btn--selected' : ''} ${
+                      isFullByOthers && !isSelected ? 'slot-btn--full' : ''
+                    }`}
+                    style={{ minHeight: 44, padding: '7px 11px' }}
+                    onClick={() => toggleSlot(activeDate, slot.id)}
+                  >
+                    <span className="slot-time" style={{ fontSize: 13.5 }}>{slot.label}</span>
+                    <span className="seat-pill" style={{ fontSize: 11 }}>
+                      {isFullByOthers && !isSelected
+                        ? '已額滿'
+                        : `佔位 ${otherCount + (isSelected ? 1 : 0)}/${BUSINESS_RULES.MAX_CAPACITY_PER_SLOT}`}
+                    </span>
+                  </button>
+                );
+              })}
+
+              <div className="lunch-break-banner" style={{ padding: '7px 11px' }}>
+                <div className="lunch-break-top">
+                  <span className="lunch-break-time" style={{ fontSize: 13 }}>🍱 12:00–13:00</span>
+                  <span className="lunch-break-pill">用餐時間・不扣時數</span>
+                </div>
+              </div>
+
+              {TIME_SLOTS.filter((s) => s.period === 'afternoon').map((slot) => {
                 const key = makeSlotKey(activeDate, slot.id);
                 const otherCount = otherOccupancy[key] ?? 0;
                 const isSelected = activeDaySlots.includes(slot.id);

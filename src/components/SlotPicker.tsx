@@ -1,4 +1,10 @@
-import { BUSINESS_RULES, CAMP_DATES, TIME_SLOTS } from '../config/campConfig';
+import {
+  BUSINESS_RULES,
+  CAMP_DATES,
+  LUNCH_BREAK_SLOT,
+  TIME_SLOTS,
+  type TimeSlotItem,
+} from '../config/campConfig';
 import type { BookingRuleEvaluation, SelectedSlotsByDate, SlotKey } from '../types/booking';
 import {
   formatCompactTimeRanges,
@@ -17,6 +23,9 @@ interface SlotPickerProps {
   onClearDate: (date: string) => void;
 }
 
+const MORNING_SLOTS = TIME_SLOTS.filter((s) => s.period === 'morning');
+const AFTERNOON_SLOTS = TIME_SLOTS.filter((s) => s.period === 'afternoon');
+
 export function SlotPicker({
   activeDate,
   onChangeActiveDate,
@@ -30,10 +39,51 @@ export function SlotPicker({
   const activeDaySelected = selectedSlots[activeDate] ?? [];
   const activeDayHours = activeDaySelected.length;
   const activeDayIsExtended = activeDayHours >= BUSINESS_RULES.DAILY_EXTENDED_HOURS_MIN;
+  const activeDaySpansLunch = evaluation.lunchEligibleDates.includes(activeDate);
 
   const datesWithSelections = CAMP_DATES.filter(
     (d) => (selectedSlots[d.date]?.length ?? 0) > 0,
   );
+
+  const renderSlotButton = (slot: TimeSlotItem) => {
+    const key = makeSlotKey(activeDate, slot.id);
+    const occupied = slotOccupancy[key] ?? 0;
+    const remaining = Math.max(0, BUSINESS_RULES.MAX_CAPACITY_PER_SLOT - occupied);
+    const isFull = remaining === 0;
+    const isSelected = activeDaySelected.includes(slot.id);
+    const isLow = !isFull && remaining <= BUSINESS_RULES.LOW_SEAT_WARNING_THRESHOLD;
+
+    return (
+      <button
+        key={slot.id}
+        type="button"
+        id={`slot-btn-${activeDate}-${slot.startHour}`}
+        disabled={isFull && !isSelected}
+        aria-pressed={isSelected}
+        className={`slot-btn ${isSelected ? 'slot-btn--selected' : ''} ${
+          isFull && !isSelected ? 'slot-btn--full' : ''
+        }`}
+        onClick={() => onToggleSlot(activeDate, slot.id)}
+      >
+        <div className="slot-time-wrap">
+          <span className="slot-time">{slot.label}</span>
+        </div>
+
+        <div className="slot-right">
+          <span
+            className={`seat-pill ${
+              isFull ? 'seat-pill--full' : isLow ? 'seat-pill--low' : ''
+            }`}
+          >
+            {isFull ? '已額滿' : isLow ? `僅剩 ${remaining} 位` : `剩餘 ${remaining} 位`}
+          </span>
+          <span className="slot-check" aria-hidden="true">
+            <CheckIcon size={13} />
+          </span>
+        </div>
+      </button>
+    );
+  };
 
   return (
     <section className="card" id="slot-picker-section" aria-label="圖像化選課區">
@@ -45,7 +95,7 @@ export function SlotPicker({
           </div>
           <h2 className="section-title">點擊日期與時段排課</h2>
           <p className="section-desc">
-            左右滑動切換日期，每時段上限 {BUSINESS_RULES.MAX_CAPACITY_PER_SLOT} 人，可自由跨日複選。
+            左右滑動切換日期，每時段上限 {BUSINESS_RULES.MAX_CAPACITY_PER_SLOT} 人。中午 {LUNCH_BREAK_SLOT.label} 為用餐時間，非上課時間不扣時數。
           </p>
         </div>
       </div>
@@ -68,9 +118,7 @@ export function SlotPicker({
               onClick={() => onChangeActiveDate(item.date)}
             >
               <span className="date-tab-date">{item.shortLabel}</span>
-              <span className="date-tab-weekday">
-                週{item.weekday}
-              </span>
+              <span className="date-tab-weekday">週{item.weekday}</span>
               {count > 0 && <span className="date-tab-badge">{count}H</span>}
             </button>
           );
@@ -84,9 +132,8 @@ export function SlotPicker({
             {activeDateMeta.shortLabel}（週{activeDateMeta.weekday}）
           </span>
           <span className="tag tag--neutral">已選 {activeDayHours} 小時</span>
-          {activeDayIsExtended && (
-            <span className="tag tag--orange">多元課表日</span>
-          )}
+          {activeDayIsExtended && <span className="tag tag--orange">多元課表日</span>}
+          {activeDaySpansLunch && <span className="tag tag--gold">跨午休可訂餐</span>}
         </div>
         {activeDayHours > 0 && (
           <button
@@ -99,48 +146,30 @@ export function SlotPicker({
         )}
       </div>
 
-      {/* 當日 9 個時段按鈕 */}
+      {/* 當日上課時段（上午 2 格 ＋ 12:00–13:00 午間用餐休息不扣時數 ＋ 下午 6 格） */}
       <div className="slot-grid" role="tabpanel" aria-labelledby={`date-tab-${activeDate}`}>
-        {TIME_SLOTS.map((slot) => {
-          const key = makeSlotKey(activeDate, slot.id);
-          const occupied = slotOccupancy[key] ?? 0;
-          const remaining = Math.max(0, BUSINESS_RULES.MAX_CAPACITY_PER_SLOT - occupied);
-          const isFull = remaining === 0;
-          const isSelected = activeDaySelected.includes(slot.id);
-          const isLow = !isFull && remaining <= BUSINESS_RULES.LOW_SEAT_WARNING_THRESHOLD;
+        {MORNING_SLOTS.map(renderSlotButton)}
 
-          return (
-            <button
-              key={slot.id}
-              type="button"
-              id={`slot-btn-${activeDate}-${slot.startHour}`}
-              disabled={isFull && !isSelected}
-              aria-pressed={isSelected}
-              className={`slot-btn ${isSelected ? 'slot-btn--selected' : ''} ${
-                isFull && !isSelected ? 'slot-btn--full' : ''
-              }`}
-              onClick={() => onToggleSlot(activeDate, slot.id)}
-            >
-              <div className="slot-time-wrap">
-                <span className="slot-time">{slot.label}</span>
-                {slot.isLunchSlot && <span className="slot-lunch-chip">跨午休</span>}
-              </div>
+        <div
+          id="lunch-break-notice"
+          className={`lunch-break-banner ${
+            activeDaySpansLunch ? 'lunch-break-banner--spanning' : ''
+          }`}
+          role="note"
+          aria-label="中午 12:00 至 13:00 為用餐時間，非上課時間不扣時數"
+        >
+          <div className="lunch-break-top">
+            <span className="lunch-break-time">🍱 {LUNCH_BREAK_SLOT.label}</span>
+            <span className="lunch-break-pill">用餐時間・不扣時數</span>
+          </div>
+          <div className="lunch-break-desc">
+            {activeDaySpansLunch
+              ? '✓ 您已同時選取上午與下午時段：中午為用餐休息時間不扣時數，可於下方表單勾選代訂午餐（僅另收餐費）。'
+              : '此時段為午間用餐休息時間，並非上課時間、不扣時數；跨午休如需代訂午餐僅另收餐費。'}
+          </div>
+        </div>
 
-              <div className="slot-right">
-                <span
-                  className={`seat-pill ${
-                    isFull ? 'seat-pill--full' : isLow ? 'seat-pill--low' : ''
-                  }`}
-                >
-                  {isFull ? '已額滿' : isLow ? `僅剩 ${remaining} 位` : `剩餘 ${remaining} 位`}
-                </span>
-                <span className="slot-check" aria-hidden="true">
-                  <CheckIcon size={13} />
-                </span>
-              </div>
-            </button>
-          );
-        })}
+        {AFTERNOON_SLOTS.map(renderSlotButton)}
       </div>
 
       {/* 規則 A 即時提示 */}
@@ -181,11 +210,14 @@ export function SlotPicker({
             return (
               <div key={d.date} className="selected-overview-row">
                 <span>
-                  <strong>{d.shortLabel}（{d.weekday}）</strong> {formatCompactTimeRanges(slots)}
+                  <strong>
+                    {d.shortLabel}（{d.weekday}）
+                  </strong>{' '}
+                  {formatCompactTimeRanges(slots)}
                 </span>
                 <span style={{ display: 'inline-flex', gap: 4, flexShrink: 0 }}>
                   {isExt && <span className="tag tag--orange">多元課表</span>}
-                  {hasLunch && <span className="tag tag--neutral">可訂餐</span>}
+                  {hasLunch && <span className="tag tag--gold">跨午休</span>}
                   <span className="tag tag--neutral">{slots.length}H</span>
                 </span>
               </div>

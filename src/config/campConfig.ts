@@ -13,8 +13,18 @@ export interface TimeSlotItem {
   endHour: number;
   label: string; // e.g. 10:00–11:00
   shortLabel: string; // e.g. 10:00
-  isLunchSlot: boolean;
+  period: 'morning' | 'afternoon';
 }
+
+export const LUNCH_BREAK_SLOT = {
+  id: '12:00-13:00',
+  startHour: 12,
+  endHour: 13,
+  label: '12:00–13:00',
+  shortLabel: '12:00',
+  title: '午間用餐休息時間',
+  subtitle: '非上課時間・不扣時數（如需代訂午餐僅另收餐費）',
+} as const;
 
 export const CAMP_INFO = {
   title: '恆星・冬日躍升計畫',
@@ -47,18 +57,17 @@ export const CAMP_DATES: readonly CampDateItem[] = [
 ];
 
 /**
- * 每日 10:00–19:00，每小時一格（共 9 個時段）
+ * 每日 10:00–19:00 扣除 12:00–13:00 午間用餐休息，共 8 個正式上課計費時段
  */
 export const TIME_SLOTS: readonly TimeSlotItem[] = [
-  { id: '10:00-11:00', startHour: 10, endHour: 11, label: '10:00–11:00', shortLabel: '10:00', isLunchSlot: false },
-  { id: '11:00-12:00', startHour: 11, endHour: 12, label: '11:00–12:00', shortLabel: '11:00', isLunchSlot: false },
-  { id: '12:00-13:00', startHour: 12, endHour: 13, label: '12:00–13:00', shortLabel: '12:00', isLunchSlot: true },
-  { id: '13:00-14:00', startHour: 13, endHour: 14, label: '13:00–14:00', shortLabel: '13:00', isLunchSlot: false },
-  { id: '14:00-15:00', startHour: 14, endHour: 15, label: '14:00–15:00', shortLabel: '14:00', isLunchSlot: false },
-  { id: '15:00-16:00', startHour: 15, endHour: 16, label: '15:00–16:00', shortLabel: '15:00', isLunchSlot: false },
-  { id: '16:00-17:00', startHour: 16, endHour: 17, label: '16:00–17:00', shortLabel: '16:00', isLunchSlot: false },
-  { id: '17:00-18:00', startHour: 17, endHour: 18, label: '17:00–18:00', shortLabel: '17:00', isLunchSlot: false },
-  { id: '18:00-19:00', startHour: 18, endHour: 19, label: '18:00–19:00', shortLabel: '18:00', isLunchSlot: false },
+  { id: '10:00-11:00', startHour: 10, endHour: 11, label: '10:00–11:00', shortLabel: '10:00', period: 'morning' },
+  { id: '11:00-12:00', startHour: 11, endHour: 12, label: '11:00–12:00', shortLabel: '11:00', period: 'morning' },
+  { id: '13:00-14:00', startHour: 13, endHour: 14, label: '13:00–14:00', shortLabel: '13:00', period: 'afternoon' },
+  { id: '14:00-15:00', startHour: 14, endHour: 15, label: '14:00–15:00', shortLabel: '14:00', period: 'afternoon' },
+  { id: '15:00-16:00', startHour: 15, endHour: 16, label: '15:00–16:00', shortLabel: '15:00', period: 'afternoon' },
+  { id: '16:00-17:00', startHour: 16, endHour: 17, label: '16:00–17:00', shortLabel: '16:00', period: 'afternoon' },
+  { id: '17:00-18:00', startHour: 17, endHour: 18, label: '17:00–18:00', shortLabel: '17:00', period: 'afternoon' },
+  { id: '18:00-19:00', startHour: 18, endHour: 19, label: '18:00–19:00', shortLabel: '18:00', period: 'afternoon' },
 ];
 
 /**
@@ -71,8 +80,9 @@ export const BUSINESS_RULES = {
   LOW_SEAT_WARNING_THRESHOLD: 2,
   /** 規則 A：單日選課達此小時數（含）以上，顯示多元運動課表提示 */
   DAILY_EXTENDED_HOURS_MIN: 4,
-  /** 規則 B：跨午休訂餐觸發時段（含同時勾選 11:00–12:00 與 12:00–13:00，或單選 12:00–13:00） */
-  LUNCH_TRIGGER_SLOT_ID: '12:00-13:00',
+  /** 規則 B：午間用餐休息時段（非上課時間不扣時數；單日同時含上午與下午時段即觸發跨午休代訂午餐） */
+  LUNCH_BREAK_START_HOUR: 12,
+  LUNCH_BREAK_END_HOUR: 13,
   /** 規則 C：連續達此天數（含）以上且每日達 DAILY_EXTENDED_HOURS_MIN，觸發深度專案優惠 */
   PROJECT_PROMO_MIN_CONSECUTIVE_DAYS: 5,
   /** 排課截止時間（嚴格鎖定台灣時間 2027/01/20 23:59:59.999 UTC+8） */

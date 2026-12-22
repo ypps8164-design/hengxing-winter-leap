@@ -71,36 +71,54 @@ export function flattenSelectedSlots(selected: SelectedSlotsByDate): SlotKey[] {
   return keys;
 }
 
+const SLOT_META_MAP = new Map(TIME_SLOTS.map((s) => [s.id, s]));
+
+function parseSlotHours(slotId: string): { startHour: number; endHour: number } | null {
+  const known = SLOT_META_MAP.get(slotId);
+  if (known) return { startHour: known.startHour, endHour: known.endHour };
+  const match = /^(\d{2}):00-(\d{2}):00$/.exec(slotId);
+  if (!match) return null;
+  return { startHour: Number(match[1]), endHour: Number(match[2]) };
+}
+
 /**
- * 合併連續時段以便家長快速閱讀，例如 ['10:00-11:00', '11:00-12:00', '14:00-15:00'] -> '10:00–12:00、14:00–15:00'
+ * 合併連續時段以便家長快速閱讀，例如 ['10:00-11:00', '11:00-12:00', '13:00-14:00'] -> '10:00–12:00、13:00–14:00'
+ * （12:00–13:00 為午間用餐時間不扣時數，會自然分開顯示上午與下午時段）
  */
 export function formatCompactTimeRanges(slotIds: string[]): string {
-  if (slotIds.length === 0) return '';
-  const sorted = [...slotIds].sort(
-    (a, b) => (SLOT_INDEX_MAP.get(a) ?? 0) - (SLOT_INDEX_MAP.get(b) ?? 0),
-  );
-  const ranges: string[] = [];
-  let rangeStart = TIME_SLOTS[SLOT_INDEX_MAP.get(sorted[0]) ?? 0];
-  let rangeEnd = rangeStart;
+  const parsed = slotIds
+    .map((id) => parseSlotHours(id))
+    .filter((item): item is { startHour: number; endHour: number } => item !== null)
+    .sort((a, b) => a.startHour - b.startHour);
 
-  for (let i = 1; i < sorted.length; i += 1) {
-    const curr = TIME_SLOTS[SLOT_INDEX_MAP.get(sorted[i]) ?? 0];
+  if (parsed.length === 0) return '';
+
+  const ranges: string[] = [];
+  let rangeStart = parsed[0];
+  let rangeEnd = parsed[0];
+
+  for (let i = 1; i < parsed.length; i += 1) {
+    const curr = parsed[i];
     if (curr.startHour === rangeEnd.endHour) {
       rangeEnd = curr;
     } else {
-      ranges.push(`${String(rangeStart.startHour).padStart(2, '0')}:00–${String(rangeEnd.endHour).padStart(2, '0')}:00`);
+      ranges.push(
+        `${String(rangeStart.startHour).padStart(2, '0')}:00–${String(rangeEnd.endHour).padStart(2, '0')}:00`,
+      );
       rangeStart = curr;
       rangeEnd = curr;
     }
   }
-  ranges.push(`${String(rangeStart.startHour).padStart(2, '0')}:00–${String(rangeEnd.endHour).padStart(2, '0')}:00`);
+  ranges.push(
+    `${String(rangeStart.startHour).padStart(2, '0')}:00–${String(rangeEnd.endHour).padStart(2, '0')}:00`,
+  );
   return ranges.join('、');
 }
 
 /**
  * 核心商業規則評估（純函式）
- * - 規則 A：單日 >= DAILY_EXTENDED_HOURS_MIN (4H) → 多元運動課表
- * - 規則 B：單日包含 12:00-13:00（含同時選 11:00-12:00 與 12:00-13:00）→ 跨午休代訂午餐
+ * - 規則 A：單日 >= DAILY_EXTENDED_HOURS_MIN (4H，不含 12:00–13:00 午休) → 多元運動課表
+ * - 規則 B：單日同時選擇上午（10:00–12:00）與下午（13:00–19:00）時段，跨越 12:00–13:00 午間用餐 → 可代訂午餐（另收餐費、不扣時數）
  * - 規則 C：連續 >= PROJECT_PROMO_MIN_CONSECUTIVE_DAYS (5 天) 且每日 >= 4H → 深度專案優惠
  */
 export function evaluateBookingRules(rawSelected: SelectedSlotsByDate): BookingRuleEvaluation {
@@ -123,7 +141,16 @@ export function evaluateBookingRules(rawSelected: SelectedSlotsByDate): BookingR
     if (hours >= BUSINESS_RULES.DAILY_EXTENDED_HOURS_MIN) {
       extendedHoursDates.push(date);
     }
-    if (slots.includes(BUSINESS_RULES.LUNCH_TRIGGER_SLOT_ID)) {
+
+    const hasMorning = slots.some((id) => {
+      const meta = SLOT_META_MAP.get(id);
+      return meta ? meta.startHour < BUSINESS_RULES.LUNCH_BREAK_START_HOUR : false;
+    });
+    const hasAfternoon = slots.some((id) => {
+      const meta = SLOT_META_MAP.get(id);
+      return meta ? meta.startHour >= BUSINESS_RULES.LUNCH_BREAK_END_HOUR : false;
+    });
+    if (hasMorning && hasAfternoon) {
       lunchEligibleDates.push(date);
     }
   }
@@ -283,7 +310,7 @@ export function formatLineReportText(booking: BookingRecord): string {
   if (booking.needLunch && booking.lunchDates.length > 0) {
     lines.push(
       '',
-      `【跨午休代訂午餐】${booking.lunchDates.map(formatDateWithWeekday).join('、')}`,
+      `【跨午休代訂午餐（12:00–13:00 用餐時間不扣時數，另收餐費）】${booking.lunchDates.map(formatDateWithWeekday).join('、')}`,
       `飲食禁忌／備註：${booking.dietaryNotes.trim() || '無'}`,
     );
   }

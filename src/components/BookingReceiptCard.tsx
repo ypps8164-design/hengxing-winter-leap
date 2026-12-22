@@ -144,7 +144,12 @@ export function BookingReceiptCard({
               <>
                 <div className="receipt-dl-row">
                   <dt>代訂午餐日期</dt>
-                  <dd>{booking.lunchDates.map(formatDateWithWeekday).join('、')}</dd>
+                  <dd>
+                    <div>{booking.lunchDates.map(formatDateWithWeekday).join('、')}</div>
+                    <div style={{ fontSize: 11.5, color: 'var(--ink-muted)', fontWeight: 500 }}>
+                      12:00–13:00 用餐不扣時數，僅另收餐費
+                    </div>
+                  </dd>
                 </div>
                 <div className="receipt-dl-row">
                   <dt>飲食禁忌備註</dt>

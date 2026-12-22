@@ -22,18 +22,22 @@ describe('bookingRules', () => {
     expect(res.extendedHoursDates).toEqual(['2027-01-22']);
   });
 
-  it('Rule B: triggers lunch eligibility when 12:00-13:00 is selected (alone or with 11:00-12:00)', () => {
+  it('Rule B: excludes 12:00-13:00 from billable hours and triggers lunch eligibility when spanning morning and afternoon', () => {
     const res = evaluateBookingRules({
-      '2027-01-21': ['10:00-11:00', '11:00-12:00'],
-      '2027-01-22': ['12:00-13:00'],
-      '2027-01-23': ['11:00-12:00', '12:00-13:00', '13:00-14:00'],
+      '2027-01-21': ['10:00-11:00', '11:00-12:00'], // morning only -> 2H, no lunch
+      '2027-01-22': ['12:00-13:00'], // lunch break only -> stripped, 0H, no lunch
+      '2027-01-23': ['11:00-12:00', '12:00-13:00', '13:00-14:00'], // morning + afternoon -> 2H (12-13 ignored!), lunch eligible!
+      '2027-01-24': ['13:00-14:00', '14:00-15:00'], // afternoon only -> 2H, no lunch
     });
 
-    expect(res.lunchEligibleDates).toEqual(['2027-01-22', '2027-01-23']);
+    expect(res.totalHours).toBe(6);
+    expect(res.hoursByDate['2027-01-22']).toBe(0);
+    expect(res.hoursByDate['2027-01-23']).toBe(2);
+    expect(res.lunchEligibleDates).toEqual(['2027-01-23']);
   });
 
-  it('Rule C: triggers project promo on >= 5 consecutive days with >= 4H each day', () => {
-    const fourSlots = ['10:00-11:00', '11:00-12:00', '12:00-13:00', '13:00-14:00'];
+  it('Rule C: triggers project promo on >= 5 consecutive days with >= 4H each day (excluding lunch break)', () => {
+    const fourSlots = ['10:00-11:00', '11:00-12:00', '13:00-14:00', '14:00-15:00'];
 
     // 4 consecutive days -> not eligible
     const fourDays = evaluateBookingRules({
@@ -103,8 +107,8 @@ describe('bookingRules', () => {
 
   it('formats compact time ranges and UTF-8 BOM CSV cleanly', () => {
     expect(
-      formatCompactTimeRanges(['10:00-11:00', '11:00-12:00', '14:00-15:00']),
-    ).toBe('10:00–12:00、14:00–15:00');
+      formatCompactTimeRanges(['10:00-11:00', '11:00-12:00', '13:00-14:00', '14:00-15:00']),
+    ).toBe('10:00–12:00、13:00–15:00');
 
     const mockRecord: BookingRecord = {
       id: 'HX27-TEST',
@@ -117,9 +121,9 @@ describe('bookingRules', () => {
       memberType: 'new',
       newMemberPlan: 'plan_30h',
       selectedSlots: {
-        '2027-01-21': ['11:00-12:00', '12:00-13:00'],
+        '2027-01-21': ['11:00-12:00', '13:00-14:00'],
       },
-      slotKeys: ['2027-01-21_11:00-12:00', '2027-01-21_12:00-13:00'],
+      slotKeys: ['2027-01-21_11:00-12:00', '2027-01-21_13:00-14:00'],
       totalHours: 2,
       selectedDaysCount: 1,
       extendedHoursDates: [],
@@ -139,7 +143,8 @@ describe('bookingRules', () => {
 
     const lineText = formatLineReportText(mockRecord);
     expect(lineText).toContain('林小明');
-    expect(lineText).toContain('11:00–13:00（2H）');
+    expect(lineText).toContain('11:00–12:00、13:00–14:00（2H）');
+    expect(lineText).toContain('12:00–13:00 用餐時間不扣時數，另收餐費');
     expect(lineText).toContain('短 T 尺寸：M');
 
     const csv = exportBookingsToCsv([mockRecord]);
