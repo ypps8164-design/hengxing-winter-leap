@@ -62,10 +62,10 @@ export function HeroBanner({ isAnniversaryActive }: HeroBannerProps) {
           <div className="hero-title-group">
             <div className="hero-eyebrow">
               <SparkleIcon size={12} />
-              <span>{CAMP_INFO.organizer}・2027 寒假自主訓練</span>
+              <span>{CAMP_INFO.organizer}・{CAMP_INFO.subtitle}</span>
             </div>
             <h1 className="hero-h1">{CAMP_INFO.title}</h1>
-            <p className="hero-subtitle">每時段嚴格上限 {BUSINESS_RULES.MAX_CAPACITY_PER_SLOT} 人・小班精準自主訓練</p>
+            <p className="hero-subtitle">每時段嚴格上限 {BUSINESS_RULES.MAX_CAPACITY_PER_SLOT} 人・小班精準指導</p>
           </div>
         </div>
 

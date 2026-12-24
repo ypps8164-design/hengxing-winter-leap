@@ -85,7 +85,7 @@ export function BookingReceiptCard({
                   {CAMP_INFO.title}
                 </h2>
                 <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
-                  2027 寒假自主訓練｜選課明細卡
+                  {CAMP_INFO.subtitle}｜選課明細卡
                 </div>
               </div>
             </div>

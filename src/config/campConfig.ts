@@ -28,7 +28,7 @@ export const LUNCH_BREAK_SLOT = {
 
 export const CAMP_INFO = {
   title: '恆星・冬日躍升計畫',
-  subtitle: '2027 寒假自主訓練',
+  subtitle: '2027 寒假',
   organizer: '恆星運動工作室',
   address: '新北市林口區佳林路 235 號 5 樓',
   lineUrl: 'https://lin.ee/seSyCH9',

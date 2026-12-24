@@ -152,7 +152,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             >
               <div>
                 <h1 className="section-title" style={{ fontSize: 20 }}>
-                  教練管理後台（2027 寒假自主訓練）
+                  教練管理後台（2027 寒假）
                 </h1>
                 <p className="section-desc">
                   資料模式：{repository.providerName === 'local' ? 'localStorage MVP 模擬資料庫' : 'Firebase Firestore'}
