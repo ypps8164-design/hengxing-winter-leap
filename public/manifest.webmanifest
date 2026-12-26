@@ -1,0 +1,23 @@
+{
+  "name": "恆星・冬日躍升計畫（2027 寒假）｜恆星運動工作室",
+  "short_name": "恆星選課",
+  "description": "恆星・冬日躍升計畫（2027 寒假）線上選課預約系統｜每時段上限 5 人小班精準指導",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#F05A1A",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
